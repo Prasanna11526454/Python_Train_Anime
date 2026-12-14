@@ -1,0 +1,6 @@
+{
+  "name": "Python DB Connectivity Explorer",
+  "description": "Interactive architecture explorer explaining end-to-end Python database connectivity across pyodbc, ODBC Driver Manager, SQL Server ODBC Driver, TDS, Microsoft SQL Server, and Pandas DataFrames.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

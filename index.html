@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Python DB Connectivity — Visual Guide</title>
+    <meta
+      name="description"
+      content="A clear, interactive visual guide showing how Python connects to a SQL Server database and loads results into Pandas."
+    />
+    <meta property="og:title" content="Python DB Connectivity — Visual Guide" />
+    <meta
+      property="og:description"
+      content="A clear, interactive visual guide showing how Python connects to a SQL Server database and loads results into Pandas."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+    <script type="module" src="/src/script.js"></script>
+  </head>
+  <body>
+    <!-- Top Bar: Clean 3-Zone Navigation -->
+    <header class="topbar">
+      <a href="#arch-diagram-section" class="topbar-brand">
+        <svg class="brand-glyph" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="2.5" y="4" width="7" height="6" rx="1.5" stroke="#22d3ee" stroke-width="1.75" />
+          <rect x="14.5" y="14" width="7" height="6" rx="1.5" stroke="#10b981" stroke-width="1.75" />
+          <path d="M9.5 7H14C16.2 7 18 8.8 18 11V14" stroke="#818cf8" stroke-width="1.75" stroke-linecap="round" />
+          <path d="M14.5 17H10C7.8 17 6 15.2 6 13V10" stroke="#10b981" stroke-width="1.75" stroke-linecap="round" stroke-dasharray="2.5 2.5" />
+        </svg>
+        <span>Python DB Connectivity</span>
+      </a>
+
+      <nav class="topbar-nav" aria-label="Page Sections">
+        <a href="#arch-diagram-section" class="topbar-link" data-jump-topic="overview">How It Works</a>
+        <a href="#tour-section" class="topbar-link" data-jump-topic="tour">Take the Tour</a>
+        <a href="#workspace-section" class="topbar-link" data-jump-topic="connstr">Connection String</a>
+        <a href="#workspace-section" class="topbar-link" data-jump-topic="code">Python Code</a>
+        <a href="#workspace-section" class="topbar-link" data-jump-topic="demo">Live Demo</a>
+      </nav>
+
+      <div class="topbar-action">
+        <button class="btn btn-primary btn-sm" id="topbar-run-btn" type="button">
+          Play Tour
+        </button>
+      </div>
+    </header>
+
+    <!-- 3-Panel System Layout -->
+    <div class="app-shell">
+      <!-- LEFT SIDEBAR: Simple Topic Navigation & Key -->
+      <aside class="left-sidebar" aria-label="Guide Topics">
+        <div class="sidebar-group">
+          <div class="sidebar-section-label">Guide Sections</div>
+          <nav class="topic-nav" id="topic-nav">
+            <button class="topic-btn active" data-topic="overview" type="button">
+              <span class="topic-num">01</span>
+              <span class="topic-meta">
+                <strong>How Connection Works</strong>
+                <small>10-step visual flow</small>
+              </span>
+            </button>
+            <button class="topic-btn" data-topic="tour" type="button">
+              <span class="topic-num">02</span>
+              <span class="topic-meta">
+                <strong>Take the Tour</strong>
+                <small>Guided step-by-step</small>
+              </span>
+            </button>
+            <button class="topic-btn" data-topic="connstr" type="button">
+              <span class="topic-num">03</span>
+              <span class="topic-meta">
+                <strong>Connection String</strong>
+                <small>What each setting means</small>
+              </span>
+            </button>
+            <button class="topic-btn" data-topic="code" type="button">
+              <span class="topic-num">04</span>
+              <span class="topic-meta">
+                <strong>Python Code</strong>
+                <small>Click any line to trace</small>
+              </span>
+            </button>
+            <button class="topic-btn" data-topic="demo" type="button">
+              <span class="topic-num">05</span>
+              <span class="topic-meta">
+                <strong>3-Step Live Demo</strong>
+                <small>Connect, query, Pandas</small>
+              </span>
+            </button>
+          </nav>
+        </div>
+
+        <div class="sidebar-group">
+          <div class="sidebar-section-label">Connection Status</div>
+          <div class="session-box" id="session-status-pill" role="status" aria-live="polite">
+            <span class="status-glyph idle" id="session-indicator" aria-hidden="true">○</span>
+            <span id="session-status-text">Ready · Browser Demo</span>
+          </div>
+        </div>
+
+        <div class="sidebar-group">
+          <div class="sidebar-section-label">Color Guide</div>
+          <ul class="legend-list">
+            <li><span class="swatch swatch-cyan"></span> Request going to database</li>
+            <li><span class="swatch swatch-emerald"></span> Data coming back to Python</li>
+            <li><span class="swatch swatch-indigo"></span> Currently selected step</li>
+          </ul>
+        </div>
+
+        <div class="sidebar-group sidebar-note">
+          <div class="sidebar-section-label">How to Explore</div>
+          <p>
+            Click any box in the diagram, press <strong>Play tour</strong>, or click any line of Python code to see how your script talks to SQL Server and loads data into Pandas.
+          </p>
+        </div>
+      </aside>
+
+      <!-- CENTER STAGE: 10-Node Diagram + Take the Tour + 3 Focused Tabs -->
+      <main class="center-stage">
+        <!-- 1. Interactive 10-Node Architecture Diagram -->
+        <section class="card diagram-card" id="arch-diagram-section" aria-label="Python to SQL Server Flow Diagram">
+          <div class="card-header">
+            <div>
+              <h1>How Python Connects to a Database</h1>
+              <p class="card-sub">
+                Follow the path from your Python script (top left) to SQL Server (right) and back into a Pandas DataFrame (bottom left). Click any box to learn what it does.
+              </p>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="clear-diagram-btn" type="button">Clear Highlight</button>
+          </div>
+
+          <div class="svg-wrapper">
+            <svg id="arch-svg" viewBox="0 0 960 360" role="img" aria-label="10-Step Python Database Connection Diagram">
+              <defs>
+                <marker id="arrow-idle" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#64748b" />
+                </marker>
+                <marker id="arrow-outbound" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#22d3ee" />
+                </marker>
+                <marker id="arrow-inbound" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#10b981" />
+                </marker>
+              </defs>
+
+              <!-- Simple Plain-English Zones -->
+              <rect class="zone-box" x="14" y="14" width="366" height="332" rx="12" />
+              <text class="zone-label" x="28" y="34">Inside Your Python Script</text>
+
+              <rect class="zone-box" x="388" y="14" width="362" height="148" rx="12" />
+              <text class="zone-label" x="402" y="34">Driver &amp; Translation Layer</text>
+
+              <rect class="zone-box zone-db" x="758" y="14" width="188" height="332" rx="12" />
+              <text class="zone-label" x="772" y="34">SQL Server Database</text>
+
+              <rect class="zone-box" x="388" y="198" width="362" height="148" rx="12" />
+              <text class="zone-label" x="402" y="218">Running Query &amp; Returning Rows</text>
+
+              <!-- Connectors (1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8 -> 9 -> 10 -> 1) -->
+              <g class="edge-group" id="edge-1-2" data-flow="outbound">
+                <path class="edge-base" d="M 178 90 L 208 90" marker-end="url(#arrow-idle)" />
+                <path class="edge-flow" d="M 178 90 L 208 90" />
+              </g>
+              <g class="edge-group" id="edge-2-3" data-flow="outbound">
+                <path class="edge-base" d="M 364 90 L 394 90" marker-end="url(#arrow-idle)" />
+                <path class="edge-flow" d="M 364 90 L 394 90" />
+              </g>
+              <g class="edge-group" id="edge-3-4" data-flow="outbound">
+                <path class="edge-base" d="M 550 90 L 580 90" marker-end="url(#arrow-idle)" />
+                <path class="edge-flow" d="M 550 90 L 580 90" />
+              </g>
+              <g class="edge-group" id="edge-4-5" data-flow="outbound">
+                <path class="edge-base" d="M 736 90 L 768 90" marker-end="url(#arrow-idle)" />
+                <path class="edge-flow" d="M 736 90 L 768 90" />
+              </g>
+
+              <g class="edge-group" id="edge-5-6" data-flow="outbound">
+                <path class="edge-base" d="M 852 132 L 852 238" marker-end="url(#arrow-idle)" />
+                <path class="edge-flow" d="M 852 132 L 852 238" />
+              </g>
+
+              <g class="edge-group" id="edge-6-7" data-flow="inbound">
+                <path class="edge-base" d="M 770 280 L 738 280" marker-end="url(#arrow-idle)" />
+                <path class="edge-flow" d="M 770 280 L 738 280" />
+              </g>
+              <g class="edge-group" id="edge-7-8" data-flow="inbound">
+                <path class="edge-base" d="M 582 280 L 552 280" marker-end="url(#arrow-idle)" />
+                <path class="edge-flow" d="M 582 280 L 552 280" />
+              </g>
+              <g class="edge-group" id="edge-8-9" data-flow="inbound">
+                <path class="edge-base" d="M 396 280 L 366 280" marker-end="url(#arrow-idle)" />
+                <path class="edge-flow" d="M 396 280 L 366 280" />
+              </g>
+              <g class="edge-group" id="edge-9-10" data-flow="inbound">
+                <path class="edge-base" d="M 210 280 L 180 280" marker-end="url(#arrow-idle)" />
+                <path class="edge-flow" d="M 210 280 L 180 280" />
+              </g>
+
+              <!-- Dashed Return Loop: 10 -> 1 -->
+              <g class="edge-group" id="edge-10-1" data-flow="inbound">
+                <path class="edge-base edge-dashed" d="M 101 240 L 101 134" marker-end="url(#arrow-idle)" />
+                <path class="edge-flow" d="M 101 240 L 101 134" />
+                <text class="edge-label" x="142" y="191">Data ready</text>
+              </g>
+
+              <!-- 10 Clickable Nodes with Numbered Badges -->
+              <!-- 1. Python App -->
+              <g class="svg-node" data-node-id="python-app" tabindex="0" role="button" aria-label="Step 1: Python App">
+                <rect class="node-rect" x="24" y="50" width="154" height="80" rx="10" />
+                <circle class="node-badge-bg" cx="101" cy="69" r="10" />
+                <text class="node-badge-num" x="101" y="73">1</text>
+                <text class="node-title" x="101" y="96">Python App</text>
+                <text class="node-sub" x="101" y="114">Your script</text>
+              </g>
+
+              <!-- 2. pyodbc -->
+              <g class="svg-node" data-node-id="pyodbc" tabindex="0" role="button" aria-label="Step 2: pyodbc">
+                <rect class="node-rect" x="210" y="50" width="154" height="80" rx="10" />
+                <circle class="node-badge-bg" cx="287" cy="69" r="10" />
+                <text class="node-badge-num" x="287" y="73">2</text>
+                <text class="node-title" x="287" y="96">pyodbc</text>
+                <text class="node-sub" x="287" y="114">Python bridge</text>
+              </g>
+
+              <!-- 3. ODBC Driver Manager -->
+              <g class="svg-node" data-node-id="odbc-dm" tabindex="0" role="button" aria-label="Step 3: ODBC Driver Manager">
+                <rect class="node-rect" x="396" y="50" width="154" height="80" rx="10" />
+                <circle class="node-badge-bg" cx="473" cy="69" r="10" />
+                <text class="node-badge-num" x="473" y="73">3</text>
+                <text class="node-title" x="473" y="94">ODBC Driver</text>
+                <text class="node-title" x="473" y="110">Manager</text>
+              </g>
+
+              <!-- 4. SQL Server ODBC Driver -->
+              <g class="svg-node" data-node-id="sql-driver" tabindex="0" role="button" aria-label="Step 4: SQL Server ODBC Driver">
+                <rect class="node-rect" x="582" y="50" width="154" height="80" rx="10" />
+                <circle class="node-badge-bg" cx="659" cy="69" r="10" />
+                <text class="node-badge-num" x="659" y="73">4</text>
+                <text class="node-title" x="659" y="94">SQL Server</text>
+                <text class="node-title" x="659" y="110">ODBC Driver</text>
+              </g>
+
+              <!-- 5. MS SQL Server -->
+              <g class="svg-node" data-node-id="sql-server" tabindex="0" role="button" aria-label="Step 5: MS SQL Server">
+                <rect class="node-rect" x="770" y="50" width="164" height="80" rx="10" />
+                <circle class="node-badge-bg" cx="852" cy="69" r="10" />
+                <text class="node-badge-num" x="852" y="73">5</text>
+                <text class="node-title" x="852" y="96">MS SQL Server</text>
+                <text class="node-sub" x="852" y="114">Checks login</text>
+              </g>
+
+              <!-- 6. Database & Tables -->
+              <g class="svg-node" data-node-id="db-tables" tabindex="0" role="button" aria-label="Step 6: Database and Tables">
+                <rect class="node-rect" x="770" y="240" width="164" height="80" rx="10" />
+                <circle class="node-badge-bg" cx="852" cy="259" r="10" />
+                <text class="node-badge-num" x="852" y="263">6</text>
+                <text class="node-title" x="852" y="284">Database &amp;</text>
+                <text class="node-title" x="852" y="300">Tables</text>
+              </g>
+
+              <!-- 7. SQL Execution -->
+              <g class="svg-node" data-node-id="sql-exec" tabindex="0" role="button" aria-label="Step 7: SQL Execution">
+                <rect class="node-rect" x="582" y="240" width="154" height="80" rx="10" />
+                <circle class="node-badge-bg" cx="659" cy="259" r="10" />
+                <text class="node-badge-num" x="659" y="263">7</text>
+                <text class="node-title" x="659" y="286">SQL Execution</text>
+                <text class="node-sub" x="659" y="304">Runs your query</text>
+              </g>
+
+              <!-- 8. Returned Data -->
+              <g class="svg-node" data-node-id="returned-data" tabindex="0" role="button" aria-label="Step 8: Returned Data">
+                <rect class="node-rect" x="396" y="240" width="154" height="80" rx="10" />
+                <circle class="node-badge-bg" cx="473" cy="259" r="10" />
+                <text class="node-badge-num" x="473" y="263">8</text>
+                <text class="node-title" x="473" y="286">Returned Data</text>
+                <text class="node-sub" x="473" y="304">Rows sent back</text>
+              </g>
+
+              <!-- 9. Python Cursor -->
+              <g class="svg-node" data-node-id="python-cursor" tabindex="0" role="button" aria-label="Step 9: Python Cursor">
+                <rect class="node-rect" x="210" y="240" width="154" height="80" rx="10" />
+                <circle class="node-badge-bg" cx="287" cy="259" r="10" />
+                <text class="node-badge-num" x="287" y="263">9</text>
+                <text class="node-title" x="287" y="286">Python Cursor</text>
+                <text class="node-sub" x="287" y="304">Collects rows</text>
+              </g>
+
+              <!-- 10. Pandas DataFrame -->
+              <g class="svg-node" data-node-id="pandas-df" tabindex="0" role="button" aria-label="Step 10: Pandas DataFrame">
+                <rect class="node-rect" x="24" y="240" width="154" height="80" rx="10" />
+                <circle class="node-badge-bg" cx="101" cy="259" r="10" />
+                <text class="node-badge-num" x="101" y="263">10</text>
+                <text class="node-title" x="101" y="284">Pandas</text>
+                <text class="node-title" x="101" y="300">DataFrame</text>
+              </g>
+
+              <circle id="svg-pulse-dot" class="pulse-dot hidden" cx="101" cy="90" r="5" />
+            </svg>
+          </div>
+
+          <!-- Plain-English Distinction Strip -->
+          <div class="distinction-grid">
+            <div class="distinction-item">
+              <div class="distinction-kicker kicker-indigo">Standard Rulebook</div>
+              <h2>ODBC</h2>
+              <p>
+                A shared standard so Python can talk to many databases using the same commands, without learning each database's private format.
+              </p>
+            </div>
+            <div class="distinction-item">
+              <div class="distinction-kicker kicker-cyan">Driver Finder</div>
+              <h2>ODBC Driver Manager</h2>
+              <p>
+                Reads the driver name in your connection string, finds the right driver installed on your computer, and connects it to Python.
+              </p>
+            </div>
+            <div class="distinction-item">
+              <div class="distinction-kicker kicker-emerald">Database Translator</div>
+              <h2>SQL Server ODBC Driver</h2>
+              <p>
+                Translates Python's requests into SQL Server's encrypted network format, sends your query, and decodes the rows that come back.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Take the Tour (10-Step Guided Player) -->
+        <section class="card tour-card" id="tour-section" aria-label="Take the Tour">
+          <div class="card-header">
+            <div>
+              <h2>Take the tour</h2>
+              <p class="card-sub">
+                Walk through the entire Python-to-SQL Server journey in 10 simple steps
+              </p>
+            </div>
+            <div class="step-counter-label" id="step-badge">Ready · 10 steps</div>
+          </div>
+
+          <div class="player-controls">
+            <button class="btn btn-primary" id="btn-start" type="button">Play tour</button>
+            <button class="btn btn-secondary" id="btn-pause" type="button" hidden>Pause</button>
+            <button class="btn btn-secondary" id="btn-resume" type="button" hidden>Resume</button>
+            <button class="btn btn-secondary" id="btn-prev" type="button">Back</button>
+            <button class="btn btn-secondary" id="btn-next" type="button">Next step</button>
+            <button class="btn btn-ghost" id="btn-reset" type="button">Reset</button>
+
+            <div class="speed-control">
+              <label for="speed-select">Speed</label>
+              <select id="speed-select" aria-label="Tour Speed">
+                <option value="0.6">Slow</option>
+                <option value="1" selected>Normal</option>
+                <option value="1.8">Fast</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 10 Readable Step Cards (Matching Reference Layout) -->
+          <div class="step-grid" id="step-track" role="tablist" aria-label="Tour Steps"></div>
+
+          <!-- Active Step Plain-English Explanation -->
+          <div class="step-detail-box" id="step-detail-box">
+            <div class="step-detail-head">
+              <span class="step-meta-label" id="step-counter-pill">Step 1 of 10</span>
+              <span class="step-meta-sep" aria-hidden="true">·</span>
+              <span class="step-protocol-tag" id="step-protocol">Click Play tour or any step card above</span>
+            </div>
+            <h3 id="step-title">Ready to start the tour</h3>
+            <p id="step-desc">
+              Click <strong>Play tour</strong> to watch each step light up from starting your Python script, logging into SQL Server, running a query, loading rows into Pandas, and closing the connection cleanly.
+            </p>
+            <pre class="step-payload" id="step-payload"><code>Select a step above or press Play tour to see what happens at each stage.</code></pre>
+          </div>
+        </section>
+
+        <!-- 3. Focused Interactive Workspace (3 Tabs Only) -->
+        <section class="card workspace-card" id="workspace-section" aria-label="Interactive Deep-Dive">
+          <div class="workspace-tabs" id="workspace-tabs" role="tablist">
+            <button class="ws-tab active" data-tab="connstr" type="button" role="tab" aria-selected="true">
+              Connection String
+            </button>
+            <button class="ws-tab" data-tab="code" type="button" role="tab" aria-selected="false">
+              Python Code (Click Any Line)
+            </button>
+            <button class="ws-tab" data-tab="demo" type="button" role="tab" aria-selected="false">
+              3-Step Live Demo
+            </button>
+          </div>
+
+          <!-- TAB 1: Connection String Anatomy -->
+          <div class="ws-panel active" id="panel-connstr">
+            <div class="subpanel-header">
+              <div>
+                <h3>What Each Part of the Connection String Does</h3>
+                <p class="card-sub">Click any setting below to see who reads it and why Python needs it</p>
+              </div>
+            </div>
+            <div class="connstr-bar" id="connstr-tokens"></div>
+            <div class="connstr-inspector" id="connstr-inspector"></div>
+          </div>
+
+          <!-- TAB 2: Clickable Line-by-Line Code Explorer -->
+          <div class="ws-panel" id="panel-code">
+            <div class="subpanel-header">
+              <div>
+                <h3>Complete Python + pyodbc + Pandas Script</h3>
+                <p class="card-sub">
+                  Click any line of code to highlight the matching box in the diagram and read what happens behind the scenes
+                </p>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="copy-code-btn" type="button">Copy Code</button>
+            </div>
+
+            <div class="code-explorer-grid">
+              <div class="code-lines" id="code-lines" role="listbox" aria-label="Interactive Python Script"></div>
+              <div class="code-explain-panel" id="code-explain-panel">
+                <div class="explain-meta" id="code-explain-layer">Select a line</div>
+                <h4 id="code-explain-title">Click any line of Python code</h4>
+                <p id="code-explain-body">
+                  Each line triggers a specific step in the connection flow—from loading the driver to bringing table rows back into a DataFrame.
+                </p>
+                <div class="explain-nodes-wrap">
+                  <span class="meta-label">Steps Involved</span>
+                  <div class="explain-node-chips" id="code-explain-nodes"></div>
+                </div>
+                <div class="architect-note">
+                  <strong>Helpful Tip:</strong> In larger projects, Pandas recommends wrapping <code>pyodbc</code> with SQLAlchemy (<code>create_engine("mssql+pyodbc://...")</code>) so connections can be reused automatically. For quick scripts, passing <code>conn</code> directly works great.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: 3-Stage Workflow Simulator -->
+          <div class="ws-panel" id="panel-demo">
+            <div class="sim-banner">
+              <div>
+                <h3>Try the 3 Main Stages</h3>
+                <p class="card-sub">
+                  Browser Demo · Uses sample fuel card rows locally so you can watch the full flow without a live database
+                </p>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="sim-reset-btn" type="button">Reset Demo</button>
+            </div>
+
+            <div class="sim-stages">
+              <button class="sim-stage-btn active-ready" id="sim-stage-1" type="button">
+                <span class="stage-num">Stage 1</span>
+                <strong>1. Connect to Database</strong>
+                <small>Log in securely and open a session</small>
+              </button>
+              <button class="sim-stage-btn" id="sim-stage-2" type="button" disabled>
+                <span class="stage-num">Stage 2</span>
+                <strong>2. Run SQL Query</strong>
+                <small>Fetch 10 rows from the table</small>
+              </button>
+              <button class="sim-stage-btn" id="sim-stage-3" type="button" disabled>
+                <span class="stage-num">Stage 3</span>
+                <strong>3. Load into Pandas</strong>
+                <small>Build DataFrame &amp; close connection</small>
+              </button>
+            </div>
+
+            <div class="sim-output-area" id="sim-output-area">
+              <div class="sim-empty-state">
+                Click <strong>1. Connect to Database</strong> above to start the 3-step demo.
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- RIGHT SIDEBAR: Plain-English Step Inspector -->
+      <aside class="right-sidebar" aria-label="Step Details">
+        <div class="inspector-header">
+          <div>
+            <div class="sidebar-section-label">Step Details</div>
+            <span class="inspector-index" id="inspector-index">Box 1 of 10</span>
+          </div>
+          <div class="inspector-nav-btns">
+            <button class="btn-icon" id="inspector-prev" type="button" title="Previous Box" aria-label="Previous Box">‹</button>
+            <button class="btn-icon" id="inspector-next" type="button" title="Next Box" aria-label="Next Box">›</button>
+          </div>
+        </div>
+
+        <div class="inspector-body" id="inspector-body">
+          <div class="inspector-title-block">
+            <span class="layer-kicker" id="insp-layer-pill">Your Python Code</span>
+            <h2 id="insp-title">Python App</h2>
+            <p class="insp-subtitle" id="insp-subtitle">Starts the script and sets connection details</p>
+          </div>
+
+          <div class="insp-section">
+            <h3>What It Does</h3>
+            <p id="insp-role"></p>
+          </div>
+
+          <div class="insp-section">
+            <h3>At a Glance</h3>
+            <dl class="spec-grid" id="insp-specs"></dl>
+          </div>
+
+          <div class="insp-section">
+            <h3>Code or Action</h3>
+            <pre class="insp-code"><code id="insp-syntax"></code></pre>
+          </div>
+
+          <div class="insp-section">
+            <h3>What Happens</h3>
+            <pre class="insp-code insp-output"><code id="insp-example"></code></pre>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="corner-credit" tabindex="0" aria-label="Prasanna">Prasanna</div>
+  </body>
+</html>
